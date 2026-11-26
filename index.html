@@ -4210,7 +4210,7 @@ body.classroom-player .classroom-exit-row .live-exit-button{width:100%;max-width
 <div class="row" style="justify-content:center;margin-top:20px">
 <button class="btn primary" onclick="replayGame()">↻ Noch einmal</button>
 <button class="btn secondary" onclick="show('home')">Zur Startseite</button>
-<button class="btn secondary" id="resultMistakesBtn" onclick="startMistakes()" hidden>Fehler üben 🎯</button>
+<button class="btn secondary" onclick="startMistakes()">Fehler üben 🎯</button>
 </div>
 </section>
 <section class="screen panel profile-page mm-profile-reborn" id="profile">
@@ -5026,11 +5026,11 @@ body.classroom-player .classroom-exit-row .live-exit-button{width:100%;max-width
 <div class="admin-messages-layout"><section class="admin-surface-card admin-conversations-panel"><div class="admin-card-heading"><div><h3>Unterhaltungen</h3><p>Nachrichten von registrierten Nutzern</p></div></div><div class="admin-conversation-list" id="adminPrivateConversations"><div class="admin-empty-state">Unterhaltungen werden geladen …</div></div></section><section class="admin-surface-card admin-thread-panel" id="adminPrivateThread"><div class="admin-thread-empty"><span>☷</span><h3>Gespräch auswählen</h3><p>Wähle links eine Unterhaltung aus, um den Verlauf zu lesen und zu antworten.</p></div></section></div>
 </section>
 </div>
-<footer class="admin-footer"><span>MatheMeister Admin Center</span><span>Verwaltung</span></footer>
+<footer class="admin-footer"><span>MatheMeister Admin Center</span><span>Verwaltung · V10.9.155</span></footer>
 </main>
 </div>
 </section>
-
+<footer class="foot">MatheMeister · V10.9.155</footer>
 </div>
 <button aria-label="Einen Schritt zurück" id="globalBackButton" onclick="goBack()" type="button"><span aria-hidden="true" class="back-arrow">←</span><span>Zurück</span></button>
 <div aria-hidden="true" class="modal-overlay hidden" id="appModal" role="presentation">
@@ -5046,8 +5046,8 @@ body.classroom-player .classroom-exit-row .live-exit-button{width:100%;max-width
 <div aria-live="polite" class="toast" id="toast" role="status">
 </div>
 <script crossorigin="anonymous" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" referrerpolicy="no-referrer" src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<!-- Supabase JS SDK is bundled locally to avoid external CDN loading failures. -->
+<script src="./supabase.js"></script>
 <script>
 'use strict';
 
@@ -6365,7 +6365,7 @@ function finishGame() {
     $('resultTitle').textContent=accuracy>=90?'Mathe-Champion!':accuracy>=70?'Stark gemacht!':'Weiter üben – du schaffst das!';
     $('resultSub').textContent='Du hast '+attempted+' Aufgaben versucht und '+game.correct+' richtig gelöst.';
     $('resCorrect').textContent=game.correct;
-    $('resWrong').textContent=game.wrong; const mistakesBtn=$('resultMistakesBtn'); if(mistakesBtn)mistakesBtn.hidden=!(Number(game.wrong)>0);
+    $('resWrong').textContent=game.wrong;
     $('resAccuracy').textContent=accuracy+'%';
     $('xpEarned').textContent='✨ +'+xp+' XP gesammelt! · 🪙 +'+coinsEarned+' Münzen · Insgesamt: '+data.xp+' XP · Level '+currentLevel();
     $('recordMsg').textContent=newRecord?'🎉 Neue persönliche Bestleistung! Du hast dich selbst übertroffen.':'';
@@ -7150,52 +7150,12 @@ function liveConfigured() {
 let mmSupabaseSdkLoadPromise = null;
 
 async function mmLoadSupabaseSdk() {
+    // The SDK is loaded from the local ./supabase.js file before this app script.
+    // Do not fall back to external CDNs: the Live-Modus must work without them.
     if (window.supabase && typeof window.supabase.createClient === 'function') {
         return window.supabase;
     }
-    if (!mmSupabaseSdkLoadPromise) {
-        mmSupabaseSdkLoadPromise = (async () => {
-            const sources = [
-                'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
-                'https://unpkg.com/@supabase/supabase-js@2'
-            ];
-            for (const src of sources) {
-                try {
-                    await new Promise((resolve, reject) => {
-                        const script = document.createElement('script');
-                        const timer = setTimeout(() => {
-                            script.onload = script.onerror = null;
-                            script.remove();
-                            reject(new Error('SDK load timeout'));
-                        }, 12000);
-                        script.src = src;
-                        script.async = true;
-                        script.onload = () => {
-                            clearTimeout(timer);
-                            if (window.supabase && typeof window.supabase.createClient === 'function') resolve();
-                            else reject(new Error('SDK global missing'));
-                        };
-                        script.onerror = () => {
-                            clearTimeout(timer);
-                            script.remove();
-                            reject(new Error('SDK source unavailable'));
-                        };
-                        document.head.appendChild(script);
-                    });
-                    if (window.supabase && typeof window.supabase.createClient === 'function') {
-                        return window.supabase;
-                    }
-                } catch (error) {
-                    console.warn('[MatheMeister] Supabase SDK source failed:', src, error);
-                }
-            }
-            throw new Error('SUPABASE_SDK_UNAVAILABLE');
-        })().catch(error => {
-            mmSupabaseSdkLoadPromise = null;
-            throw error;
-        });
-    }
-    return mmSupabaseSdkLoadPromise;
+    throw new Error('SUPABASE_SDK_UNAVAILABLE');
 }
 
 async function getSb() {
@@ -11181,6 +11141,11 @@ window.MM_ANIMAL_FRAME_ASSETS = Object.assign(window.MM_ANIMAL_FRAME_ASSETS || {
 #shop.mm12-active.mm12-extras-mode .mm-shop-tabs{display:grid!important}
 #shop.mm12-active.mm12-extras-mode .mm-reference-shop-heading,#shop.mm12-active.mm12-extras-mode #mmReferenceShop,#shop.mm12-active.mm12-extras-mode #mmReferenceMoreShop,#shop.mm12-active.mm12-extras-mode .mm-shop-panel,#shop.mm12-active.mm12-extras-mode>.notice{display:block!important}
 #shop.mm12-active .mm12-app{display:block;width:100%;max-width:1120px;margin:0 auto;color:#eff6ff}
+#shop.mm12-active .mm12-topbar{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:7px 4px 10px;border-bottom:1px solid #28486d;color:#f6f8ff}
+#shop.mm12-active .mm12-menu-glyph{width:36px;height:36px;border:1px solid #3d5c83;border-radius:13px;display:grid;place-items:center;background:#0b1b33;font-size:20px}
+#shop.mm12-active .mm12-topbar strong{font-size:18px;font-weight:950;letter-spacing:-.3px}
+#shop.mm12-active .mm12-bell{margin-left:auto;position:relative;font-size:21px;line-height:1}
+#shop.mm12-active .mm12-bell i{position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#a32cff;box-shadow:0 0 8px #bc54ff}
 #shop.mm12-active .mm12-heading{display:flex;align-items:center;gap:12px;margin:4px 2px 14px}
 #shop.mm12-active .mm12-heading-icon{width:46px;height:46px;flex:none;border-radius:15px;display:grid;place-items:center;font-size:25px;color:#d9b4ff;background:linear-gradient(145deg,#331260,#101d3b);border:1px solid #8751da;box-shadow:0 0 18px #9b3eff44}
 #shop.mm12-active .mm12-heading h2{margin:0;font-size:clamp(21px,4.8vw,29px);font-weight:950;letter-spacing:-.5px}
@@ -11405,7 +11370,7 @@ body.mm12-tierwelten-active.mm12-tierwelten-extras #shop .mm-reference-shop-head
  const root=$('shop');
  if(root&&!$('mm12App')){
   const app=document.createElement('div');app.id='mm12App';
-  app.innerHTML=`<div id="mm12Overview" class="mm12-page"><div class="mm12-heading"><span class="mm12-heading-icon" aria-hidden="true">🛍️</span><div><h2>Shop – Tierwelten</h2><p>Stelle deinen Profil-Look zusammen.</p></div></div><div id="mm12OverviewTabs"></div><div id="mm12OverviewFilters"></div><div id="mm12OverviewHero"></div><div id="mm12AnimalGrid" class="mm12-grid"></div><div class="mm12-overview-lower"><div><h3 class="mm12-section-title">🪙 Dein ausgewähltes Tier</h3><div id="mm12OverviewProducts"></div><div id="mm12OverviewBundle"></div></div><div id="mm12OverviewPreview"></div></div></div><div id="mm12Detail" class="mm12-page" hidden><div class="mm12-detail-head"><button type="button" class="mm12-back" onclick="mm12Back()" aria-label="Zur Übersicht">←</button><strong id="mm12DetailTitle">Schattenwolf</strong></div><div id="mm12DetailTabs"></div><div id="mm12DetailAnimalNav"></div><div id="mm12DetailHero"></div><h3 class="mm12-section-title">🛍️ Dein Tier-Set</h3><div id="mm12DetailProducts"></div><div id="mm12DetailBundle"></div><div id="mm12DetailPreview"></div></div>`;
+  app.innerHTML=`<div class="mm12-topbar"><span class="mm12-menu-glyph" aria-hidden="true">☰</span><strong>MatheMeister 🚀</strong><span class="mm12-bell" aria-hidden="true">♧<i></i></span></div><div id="mm12Overview" class="mm12-page"><div class="mm12-heading"><span class="mm12-heading-icon">♙</span><div><h2>Shop – Tierwelten</h2><p>Stelle deinen Profil-Look zusammen.</p></div></div><div id="mm12OverviewTabs"></div><div id="mm12OverviewFilters"></div><div id="mm12OverviewHero"></div><div id="mm12AnimalGrid" class="mm12-grid"></div><div class="mm12-overview-lower"><div><h3 class="mm12-section-title">🪙 Dein ausgewähltes Tier</h3><div id="mm12OverviewProducts"></div><div id="mm12OverviewBundle"></div></div><div id="mm12OverviewPreview"></div></div></div><div id="mm12Detail" class="mm12-page" hidden><div class="mm12-detail-head"><button type="button" class="mm12-back" onclick="mm12Back()" aria-label="Zur Übersicht">←</button><strong id="mm12DetailTitle">Schattenwolf</strong></div><div id="mm12DetailTabs"></div><div id="mm12DetailAnimalNav"></div><div id="mm12DetailHero"></div><h3 class="mm12-section-title">🛍️ Dein Tier-Set</h3><div id="mm12DetailProducts"></div><div id="mm12DetailBundle"></div><div id="mm12DetailPreview"></div></div>`;
   const anchor=root.querySelector('.mm-shop-tabs')||root.querySelector('.mm-reference-shop-heading');if(anchor)anchor.before(app);else root.appendChild(app);
  }
  // Wrap profile navigation so returning from the profile keeps the selected animal and page state.
@@ -16763,20 +16728,6 @@ body:has(#shop.active) footer.foot{display:none!important}
       wrapped.__mm163Pruned=true;window[name]=wrapped;
     }
   }
-})();
-</script>
-<script>
-// V10.9.164: remove accidental standalone escaped-newline artifacts from visible UI.
-(function(){
-  const clean = () => {
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const nodes=[];
-    while(walker.nextNode()) nodes.push(walker.currentNode);
-    for(const node of nodes){
-      if(/^\\n+$/.test(node.nodeValue.trim())) node.remove();
-    }
-  };
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',clean,{once:true}); else clean();
 })();
 </script>
 </body>
