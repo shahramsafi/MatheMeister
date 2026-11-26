@@ -5026,11 +5026,11 @@ body.classroom-player .classroom-exit-row .live-exit-button{width:100%;max-width
 <div class="admin-messages-layout"><section class="admin-surface-card admin-conversations-panel"><div class="admin-card-heading"><div><h3>Unterhaltungen</h3><p>Nachrichten von registrierten Nutzern</p></div></div><div class="admin-conversation-list" id="adminPrivateConversations"><div class="admin-empty-state">Unterhaltungen werden geladen …</div></div></section><section class="admin-surface-card admin-thread-panel" id="adminPrivateThread"><div class="admin-thread-empty"><span>☷</span><h3>Gespräch auswählen</h3><p>Wähle links eine Unterhaltung aus, um den Verlauf zu lesen und zu antworten.</p></div></section></div>
 </section>
 </div>
-<footer class="admin-footer"><span>MatheMeister Admin Center</span><span>Verwaltung · V10.9.155</span></footer>
+<footer class="admin-footer"><span>MatheMeister Admin Center</span><span>Verwaltung · V10.9.167</span></footer>
 </main>
 </div>
 </section>
-<footer class="foot">MatheMeister · V10.9.155</footer>
+<footer class="foot">MatheMeister · V10.9.167</footer>
 </div>
 <button aria-label="Einen Schritt zurück" id="globalBackButton" onclick="goBack()" type="button"><span aria-hidden="true" class="back-arrow">←</span><span>Zurück</span></button>
 <div aria-hidden="true" class="modal-overlay hidden" id="appModal" role="presentation">
@@ -9421,6 +9421,11 @@ setTimeout(async()=>{
     console.warn('MatheMeister account sync could not initialize:',error?.message||error);
   }
 },0);
+
+// Ensure inline HTML handlers can resolve the core navigation/account/live actions.
+window.show = show;
+window.mmOpenLiveMode = mmOpenLiveMode;
+window.mmAccountOpenModal = mmAccountOpenModal;
 
 // Diagnostic marker: set only after the application initialization completed.
 document.documentElement.setAttribute('data-mathemeister-ready', 'true');
